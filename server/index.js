@@ -3,6 +3,8 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 import cookieParser from "cookie-parser";
 dotenv.config();
+console.log("Allowed Origin:", process.env.ORIGIN);
+
 import { connectDB } from './connection.js'
 import auctionRouter from './routes/auction.js';
 import { secureRoute } from './middleware/auth.js';
