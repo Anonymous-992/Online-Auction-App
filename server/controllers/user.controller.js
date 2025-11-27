@@ -2,7 +2,8 @@ import Login from "../models/Login.js";
 import User from "../models/user.js";
 import bcrypt from "bcrypt";
 import mongoose from "mongoose";
-import { connectDB } from '../connection.js'
+import { connectDB } from '../connection.js';
+import { saveImageLocally } from '../services/localImageService.js';
 
 
 export const handleGetUser = async (req, res) => {
@@ -16,6 +17,63 @@ export const handleGetUser = async (req, res) => {
     } catch (error) {
         console.log(error);
         res.status(500).json({ message: "Server error" });
+    }
+}
+
+export const handleUpdateProfile = async (req, res) => {
+    try {
+        await connectDB();
+        const { name, email } = req.body;
+        
+        if (!name || !email) {
+            return res.status(400).json({ error: "Name and email are required" });
+        }
+
+        // Validate name
+        if (name.trim().length < 2) {
+            return res.status(400).json({ error: "Name must be at least 2 characters" });
+        }
+        
+        if (!/^[a-zA-Z][a-zA-Z\s\d]*$/.test(name.trim())) {
+            return res.status(400).json({ error: "Name must start with a letter and can contain letters, spaces, and numbers" });
+        }
+
+        // Validate email
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({ error: "Please enter a valid email address" });
+        }
+
+        // Check if email is already taken by another user
+        const existingUser = await User.findOne({ 
+            email: email.toLowerCase(), 
+            _id: { $ne: req.user.id } 
+        });
+        
+        if (existingUser) {
+            return res.status(400).json({ error: "Email is already taken" });
+        }
+
+        const updatedUser = await User.findByIdAndUpdate(
+            req.user.id,
+            { 
+                name: name.trim(), 
+                email: email.toLowerCase() 
+            },
+            { new: true }
+        ).select("name email avatar role");
+
+        if (!updatedUser) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        res.json({ 
+            message: "Profile updated successfully", 
+            user: updatedUser 
+        });
+    } catch (error) {
+        console.error("Error updating profile:", error);
+        res.status(500).json({ error: "Server error" });
     }
 }
 
@@ -114,6 +172,38 @@ export const getLoginHistory = async (req, res) => {
     }
 };
 
+
+export const handleUploadAvatar = async (req, res) => {
+    try {
+        await connectDB();
+        
+        if (!req.file) {
+            return res.status(400).json({ error: "No image file provided" });
+        }
+
+        // Save image locally
+        const imagePath = await saveImageLocally(req.file);
+        
+        // Update user avatar
+        const updatedUser = await User.findByIdAndUpdate(
+            req.user.id,
+            { avatar: imagePath },
+            { new: true }
+        ).select("name email avatar role");
+
+        if (!updatedUser) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        res.json({ 
+            message: "Avatar updated successfully", 
+            user: updatedUser 
+        });
+    } catch (error) {
+        console.error("Error uploading avatar:", error);
+        res.status(500).json({ error: "Server error" });
+    }
+};
 
 function getDeviceType(userAgent = "") {
     userAgent = userAgent.toLowerCase();

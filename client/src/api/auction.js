@@ -11,6 +11,7 @@ export const getAuctions = async () => {
         return res.data;
     } catch (error) {
         console.log("Error on getting auction data", error.message);
+        return [];
     }
 }
 
@@ -23,6 +24,7 @@ export const getMyAuctions = async () => {
         return res.data;
     } catch (error) {
         console.log("Error on getting my auction data", error.message);
+        return [];
     }
 }
 
@@ -87,8 +89,30 @@ export const dashboardStats = async () => {
         const res = await axios.get(`${VITE_AUCTION_API}/stats`,
             { withCredentials: true }
         );
+        if (!res || res.data == null) {
+            return {
+                totalAuctions: 0,
+                activeAuctions: 0,
+                userAuctionCount: 0,
+                totalRevenue: 0,
+                monthlyTrends: [],
+                categoryDistribution: [],
+                latestAuctions: [],
+                latestUserAuctions: [],
+            };
+        }
         return res.data;
     } catch (error) {
         console.log("Error on getting dashboard data", error.message);
+        return {
+            totalAuctions: 0,
+            activeAuctions: 0,
+            userAuctionCount: 0,
+            totalRevenue: 0,
+            monthlyTrends: [],
+            categoryDistribution: [],
+            latestAuctions: [],
+            latestUserAuctions: [],
+        };
     }
 }

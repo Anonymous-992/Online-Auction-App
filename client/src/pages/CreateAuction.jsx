@@ -3,6 +3,26 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createAuction } from "../api/auction.js";
 import { useRef } from "react";
 import { useNavigate } from "react-router";
+import { motion } from "framer-motion";
+import { 
+  Upload, 
+  Image as ImageIcon, 
+  DollarSign, 
+  Calendar, 
+  Tag, 
+  FileText, 
+  Gavel,
+  Sparkles,
+  CheckCircle,
+  X,
+  Camera,
+  Zap
+} from "lucide-react";
+import { showAuctionCreated, showError } from "../utils/toast";
+import { triggerAuctionCreatedConfetti } from "../utils/animations";
+import AnimatedInput from "../components/AnimatedInput";
+import AnimatedSelect from "../components/AnimatedSelect";
+import AnimatedDatePicker from "../components/AnimatedDatePicker";
 
 export const CreateAuction = () => {
   const fileInputRef = useRef();
@@ -37,26 +57,38 @@ export const CreateAuction = () => {
       queryClient.invalidateQueries({ queryKey: ["myauctions"] });
       queryClient.invalidateQueries({ queryKey: ["stats"] });
 
-      navigate(`/auction/${data.newAuction._id}`);
+      // Trigger confetti animation
+      triggerAuctionCreatedConfetti();
+      
+      // Show enhanced toast notification
+      showAuctionCreated("🎊 Auction created successfully!");
+      
+      // Navigate after a short delay to let animation play
+      setTimeout(() => {
+        navigate(`/auction/${data.newAuction._id}`);
+      }, 1500);
     },
-    onError: (error) =>
-      setError(error?.response?.data?.message || "Something went wrong"),
+    onError: (error) => {
+      const errorMessage = error?.response?.data?.message || "Something went wrong";
+      setError(errorMessage);
+      showError(errorMessage);
+    },
   });
 
   const categories = [
-    "Electronics",
-    "Antiques",
-    "Art",
-    "Books",
-    "Clothing",
-    "Collectibles",
-    "Home & Garden",
-    "Jewelry",
-    "Musical Instruments",
-    "Sports",
-    "Toys",
-    "Vehicles",
-    "Other",
+    { value: "Electronics", label: "📱 Electronics" },
+    { value: "Antiques", label: "🏺 Antiques" },
+    { value: "Art", label: "🎨 Art" },
+    { value: "Books", label: "📚 Books" },
+    { value: "Clothing", label: "👕 Clothing" },
+    { value: "Collectibles", label: "🎭 Collectibles" },
+    { value: "Home & Garden", label: "🏡 Home & Garden" },
+    { value: "Jewelry", label: "💎 Jewelry" },
+    { value: "Musical Instruments", label: "🎸 Musical Instruments" },
+    { value: "Sports", label: "⚽ Sports" },
+    { value: "Toys", label: "🧸 Toys" },
+    { value: "Vehicles", label: "🚗 Vehicles" },
+    { value: "Other", label: "📦 Other" },
   ];
 
   const handleInputChange = (e) => {
@@ -125,155 +157,139 @@ export const CreateAuction = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
       <main className="max-w-4xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-md shadow-md border border-gray-200">
-          <div className="p-6 md:p-8">
-            <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="text-center mb-8"
+        >
+          <motion.div 
+            className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-blue-600 to-purple-600 rounded-3xl mb-6 shadow-2xl"
+            whileHover={{ scale: 1.05, rotate: 5 }}
+            transition={{ type: "spring", stiffness: 300 }}
+          >
+            <Gavel className="w-10 h-10 text-white" />
+          </motion.div>
+          <motion.h1 
+            className="text-5xl font-bold bg-gradient-to-r from-gray-900 via-blue-800 to-purple-800 bg-clip-text text-transparent mb-3"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            Create New Auction
+          </motion.h1>
+          <motion.p 
+            className="text-gray-600 text-xl font-medium"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.4 }}
+          >
+            ✨ List your item and start earning today
+          </motion.p>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+          className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl border border-white/20 overflow-hidden"
+        >
+          <div className="p-6 md:p-10">
+            <form onSubmit={handleSubmit} className="space-y-8">
               {/* Item Name */}
-              <div>
-                <label
-                  htmlFor="itemName"
-                  className="block text-sm font-medium text-gray-700 mb-2"
-                >
-                  Item Name <span className="text-red-600">*</span>
-                </label>
-                <input
-                  type="text"
-                  id="itemName"
-                  name="itemName"
-                  value={formData.itemName}
-                  onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Enter the name of your item"
-                  required
-                />
-              </div>
+              <AnimatedInput
+                label="Item Name"
+                name="itemName"
+                value={formData.itemName}
+                onChange={handleInputChange}
+                placeholder="Enter the name of your item"
+                icon={Tag}
+                required
+              />
 
               {/* Item Description */}
-              <div>
-                <label
-                  htmlFor="itemDescription"
-                  className="block text-sm font-medium text-gray-700 mb-2"
-                >
-                  Item Description <span className="text-red-600">*</span>
-                </label>
-                <textarea
-                  id="itemDescription"
-                  name="itemDescription"
-                  value={formData.itemDescription}
-                  onChange={handleInputChange}
-                  rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-vertical"
-                  placeholder="Provide a detailed description of your item including condition, features, and any relevant information"
-                  required
-                />
-              </div>
+              <AnimatedInput
+                label="Item Description"
+                type="textarea"
+                name="itemDescription"
+                value={formData.itemDescription}
+                onChange={handleInputChange}
+                placeholder="Provide a detailed description of your item including condition, features, and any relevant information"
+                icon={FileText}
+                rows={4}
+                required
+              />
 
               {/* Category and Starting Price Row */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {/* Item Category */}
-                <div>
-                  <label
-                    htmlFor="itemCategory"
-                    className="block text-sm font-medium text-gray-700 mb-2"
-                  >
-                    Category <span className="text-red-600">*</span>
-                  </label>
-                  <select
-                    id="itemCategory"
-                    name="itemCategory"
-                    value={formData.itemCategory}
-                    onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    required
-                  >
-                    <option value="">Select a category</option>
-                    {categories.map((category) => (
-                      <option key={category} value={category}>
-                        {category}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <AnimatedSelect
+                  label="Category"
+                  name="itemCategory"
+                  value={formData.itemCategory}
+                  onChange={handleInputChange}
+                  options={categories}
+                  placeholder="Select a category"
+                  icon={Sparkles}
+                  required
+                />
 
                 {/* Starting Price */}
-                <div>
-                  <label
-                    htmlFor="startingPrice"
-                    className="block text-sm font-medium text-gray-700 mb-2"
-                  >
-                    Starting Price ($) <span className="text-red-600">*</span>
-                  </label>
-                  <input
-                    type="number"
-                    id="startingPrice"
-                    name="startingPrice"
-                    value={formData.startingPrice}
-                    onChange={handleInputChange}
-                    min="1"
-                    step="1"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="0.0"
-                    required
-                  />
-                </div>
+                <AnimatedInput
+                  label="Starting Price"
+                  type="number"
+                  name="startingPrice"
+                  value={formData.startingPrice}
+                  onChange={handleInputChange}
+                  placeholder="Enter starting price"
+                  icon={DollarSign}
+                  min="1"
+                  step="1"
+                  required
+                />
               </div>
 
               {/* Start and End Date Row */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {/* Start Date */}
-                <div>
-                  <label
-                    htmlFor="itemStartDate"
-                    className="block text-sm font-medium text-gray-700 mb-2"
-                  >
-                    Auction Start Date <span className="text-red-600">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    id="itemStartDate"
-                    name="itemStartDate"
-                    min={today}
-                    value={formData.itemStartDate}
-                    max={maxStartDate}
-                    onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    required
-                  />
-                </div>
+                <AnimatedDatePicker
+                  label="Auction Start Date"
+                  name="itemStartDate"
+                  value={formData.itemStartDate}
+                  onChange={handleInputChange}
+                  min={today}
+                  max={maxStartDate}
+                  required
+                />
 
                 {/* End Date */}
-                <div>
-                  <label
-                    htmlFor="itemEndDate"
-                    className="block text-sm font-medium text-gray-700 mb-2"
-                  >
-                    Auction End Date <span className="text-red-600">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    id="itemEndDate"
-                    name="itemEndDate"
-                    value={formData.itemEndDate}
-                    onChange={handleInputChange}
-                    min={formData.itemStartDate}
-                    max={maxEndDate}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    required
-                  />
-                </div>
+                <AnimatedDatePicker
+                  label="Auction End Date"
+                  name="itemEndDate"
+                  value={formData.itemEndDate}
+                  onChange={handleInputChange}
+                  min={formData.itemStartDate}
+                  max={maxEndDate}
+                  required
+                />
               </div>
 
               {/* Item Photo */}
-              <div>
-                <label
-                  htmlFor="itemPhoto"
-                  className="block text-sm font-medium text-gray-700 mb-2"
-                >
-                  Item Photo <span className="text-red-600">*</span>
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.3 }}
+                className="space-y-4"
+              >
+                <label className="block text-lg font-semibold text-gray-700 mb-4 flex items-center">
+                  <Camera className="h-5 w-5 mr-2 text-purple-600" />
+                  Item Photo <span className="text-red-500 ml-1">*</span>
                 </label>
-                <div className="space-y-3">
+                
+                <div className="relative">
                   <input
                     type="file"
                     id="itemPhoto"
@@ -281,51 +297,126 @@ export const CreateAuction = () => {
                     onChange={handleFileChange}
                     ref={fileInputRef}
                     accept="image/*"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                    className="hidden"
                   />
-                  {formData.itemPhoto && (
-                    <div className="mt-3">
-                      <p className="text-sm text-gray-600 mb-2">Preview:</p>
+                  
+                  {!formData.itemPhoto ? (
+                    <motion.label
+                      htmlFor="itemPhoto"
+                      className="flex flex-col items-center justify-center w-full h-64 border-3 border-dashed border-blue-300 rounded-2xl cursor-pointer bg-gradient-to-br from-blue-50 to-purple-50 hover:from-blue-100 hover:to-purple-100 transition-all duration-300"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                        <motion.div
+                          animate={{ y: [0, -10, 0] }}
+                          transition={{ duration: 2, repeat: Infinity }}
+                        >
+                          <Upload className="w-12 h-12 mb-4 text-blue-500" />
+                        </motion.div>
+                        <p className="mb-2 text-lg font-semibold text-gray-700">
+                          <span className="font-bold">Click to upload</span> or drag and drop
+                        </p>
+                        <p className="text-sm text-gray-500">PNG, JPG, GIF up to 5MB</p>
+                      </div>
+                    </motion.label>
+                  ) : (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="relative w-full h-64 rounded-2xl overflow-hidden bg-gray-100"
+                    >
                       <img
                         src={URL.createObjectURL(formData.itemPhoto)}
                         alt="Preview"
-                        className="w-32 h-32 object-cover border border-gray-300 rounded-md"
+                        className="w-full h-full object-cover"
                       />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFormData((prev) => ({ ...prev, itemPhoto: "" }));
-                          fileInputRef.current.value = "";
-                        }}
-                        className="mt-2 text-sm text-red-600 hover:underline"
-                      >
-                        Remove Image
-                      </button>
-                    </div>
+                      <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <div className="flex space-x-4">
+                          <motion.button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            className="px-4 py-2 bg-white/90 text-gray-800 rounded-lg font-medium hover:bg-white transition-colors"
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                          >
+                            <Camera className="h-4 w-4 inline mr-2" />
+                            Change
+                          </motion.button>
+                          <motion.button
+                            type="button"
+                            onClick={() => {
+                              setFormData((prev) => ({ ...prev, itemPhoto: "" }));
+                              fileInputRef.current.value = "";
+                            }}
+                            className="px-4 py-2 bg-red-500/90 text-white rounded-lg font-medium hover:bg-red-500 transition-colors"
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                          >
+                            <X className="h-4 w-4 inline mr-2" />
+                            Remove
+                          </motion.button>
+                        </div>
+                      </div>
+                    </motion.div>
                   )}
                 </div>
-              </div>
+              </motion.div>
 
               {/* Error Message */}
               {error && (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md">
-                  {error}
-                </div>
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  className="bg-gradient-to-r from-red-50 to-pink-50 border-2 border-red-200 text-red-700 px-6 py-4 rounded-2xl flex items-center space-x-3"
+                >
+                  <div className="flex-shrink-0">
+                    <X className="h-5 w-5 text-red-500" />
+                  </div>
+                  <div className="font-medium">{error}</div>
+                </motion.div>
               )}
 
               {/* Form Actions */}
-              <div className="flex flex-col sm:flex-row justify-end gap-4 pt-6 border-t border-gray-200">
-                <button
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.8 }}
+                className="flex flex-col sm:flex-row justify-end gap-4 pt-8 border-t border-gray-200"
+              >
+                <motion.button
+                  whileHover={{ scale: 1.02, y: -2 }}
+                  whileTap={{ scale: 0.98 }}
                   type="submit"
                   disabled={isPending}
-                  className="flex-1 sm:flex-none bg-blue-600 text-white py-3 px-6 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-colors"
+                  className="relative overflow-hidden flex-1 sm:flex-none bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 text-white py-5 px-10 rounded-2xl hover:from-blue-700 hover:via-purple-700 hover:to-indigo-700 focus:outline-none focus:ring-4 focus:ring-blue-500/50 disabled:opacity-50 disabled:cursor-not-allowed font-bold transition-all duration-300 shadow-2xl hover:shadow-blue-500/25 flex items-center justify-center space-x-3 text-lg group"
                 >
-                  {isPending ? "Creating Auction..." : "Create Auction"}
-                </button>
-              </div>
+                  <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  {isPending ? (
+                    <>
+                      <motion.div 
+                        className="w-6 h-6 border-3 border-white/30 border-t-white rounded-full"
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                      />
+                      <span>Creating Your Auction...</span>
+                    </>
+                  ) : (
+                    <>
+                      <motion.div
+                        animate={{ rotate: [0, 10, -10, 0] }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                      >
+                        <Zap className="h-6 w-6" />
+                      </motion.div>
+                      <span>Create Auction</span>
+                    </>
+                  )}
+                </motion.button>
+              </motion.div>
             </form>
           </div>
-        </div>
+        </motion.div>
 
         {/* Help Section */}
         <HelpSection />

@@ -18,12 +18,12 @@ export const Hero = () => {
           <p className=" mb-6">Devloped by <span className=" text-blue-600"><b>Asma Akbar</b></span></p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/signup">
-              <button className="bg-indigo-900 text-white px-8 py-3 rounded-md hover:bg-indigo-800 transition-colors font-medium text-lg">
+              <button className="cursor-pointer bg-indigo-900 text-white px-8 py-3 rounded-md hover:bg-indigo-800 transition-colors font-medium text-lg">
                 Signup
               </button>
             </Link>
             <Link to="/login">
-              <button className="bg-white text-indigo-900 border-2 border-indigo-800 px-8 py-3 rounded-md hover:bg-blue-50 transition-colors font-medium text-lg">
+              <button className="bg-white cursor-pointer text-indigo-900 border-2 border-indigo-800 px-8 py-3 rounded-md hover:bg-blue-50 transition-colors font-medium text-lg">
                 Login
               </button>
             </Link>

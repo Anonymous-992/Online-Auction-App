@@ -1,4 +1,4 @@
-import uploadImage from '../services/cloudinaryService.js';
+import uploadImage from '../services/localImageService.js';
 import Product from '../models/product.js';
 import mongoose from "mongoose"
 import { connectDB } from '../connection.js'
@@ -14,7 +14,7 @@ export const createAuction = async (req, res) => {
             try {
                 imageUrl = await uploadImage(req.file);
             } catch (error) {
-                return res.status(500).json({ message: 'Error uploading image to Cloudinary', error: error.message });
+                return res.status(500).json({ message: 'Error uploading image to local storage', error: error.message });
             }
         }
 
@@ -58,7 +58,7 @@ export const showAuction = async (req, res) => {
             bidsCount: auction.bids.length,
             timeLeft: Math.max(0, new Date(auction.itemEndDate) - new Date()),
             itemCategory: auction.itemCategory,
-            sellerName: auction.seller.name,
+            sellerName: auction.seller?.name || "Unknown",
             itemPhoto: auction.itemPhoto,
         }));
 
@@ -74,7 +74,10 @@ export const auctionById = async (req, res) => {
         const { id } = req.params;
         const auction = await Product.findById(id)
             .populate("seller", "name")
-            .populate("bids.bidder", "name");
+            .populate("bids.bidder", "name avatar");
+        if (!auction) {
+            return res.status(404).json({ message: "Auction not found" });
+        }
         auction.bids.sort((a, b) => new Date(b.bidTime) - new Date(a.bidTime));
         res.status(200).json(auction);
     } catch (error) {
@@ -89,7 +92,7 @@ export const placeBid = async (req, res) => {
         const user = req.user.id;
         const { id } = req.params;
 
-        const product = await Product.findById(id).populate('bids.bidder', "name");
+        const product = await Product.findById(id).populate('bids.bidder', "name avatar");
         if (!product) return res.status(404).json({ message: "Auction not found" });
 
         if (new Date(product.itemEndDate) < new Date()) return res.status(400).json({ message: "Auction has already ended" });
@@ -117,6 +120,8 @@ export const dashboardData = async (req, res) => {
         await connectDB();
         const userObjectId = new mongoose.Types.ObjectId(req.user.id);
         const dateNow = new Date();
+        
+        // Get basic stats
         const stats = await Product.aggregate([
             {
                 $facet: {
@@ -125,16 +130,58 @@ export const dashboardData = async (req, res) => {
                     activeAuctions: [
                         { $match: { itemStartDate: { $lte: dateNow }, itemEndDate: { $gte: dateNow } } },
                         { $count: "count" }
+                    ],
+                    totalRevenue: [
+                        { $match: { itemEndDate: { $lt: dateNow } } },
+                        { $group: { _id: null, total: { $sum: "$currentPrice" } } }
                     ]
                 }
             }
         ]);
 
-        const totalAuctions = stats[0].totalAuctions[0]?.count || 0;
-        const userAuctionCount = stats[0].userAuctionCount[0]?.count || 0;
-        const activeAuctions = stats[0].activeAuctions[0]?.count || 0;
+        const baseStats = stats[0] || {
+            totalAuctions: [],
+            userAuctionCount: [],
+            activeAuctions: [],
+            totalRevenue: [],
+        };
 
-        const globalAuction = await Product.find({ itemEndDate: { $gt: dateNow } }).populate("seller", "name").sort({ createdAt: -1 }).limit(3);;
+        const totalAuctions = baseStats.totalAuctions[0]?.count || 0;
+        const userAuctionCount = baseStats.userAuctionCount[0]?.count || 0;
+        const activeAuctions = baseStats.activeAuctions[0]?.count || 0;
+        const totalRevenue = baseStats.totalRevenue[0]?.total || 0;
+
+        // Get monthly auction trends (last 6 months)
+        const sixMonthsAgo = new Date();
+        sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+        
+        const monthlyTrends = await Product.aggregate([
+            { $match: { createdAt: { $gte: sixMonthsAgo } } },
+            {
+                $group: {
+                    _id: {
+                        year: { $year: "$createdAt" },
+                        month: { $month: "$createdAt" }
+                    },
+                    auctions: { $sum: 1 },
+                    revenue: { $sum: "$currentPrice" }
+                }
+            },
+            { $sort: { "_id.year": 1, "_id.month": 1 } }
+        ]);
+
+        // Get category distribution
+        const categoryDistribution = await Product.aggregate([
+            {
+                $group: {
+                    _id: "$itemCategory",
+                    count: { $sum: 1 }
+                }
+            },
+            { $sort: { count: -1 } }
+        ]);
+
+        const globalAuction = await Product.find({ itemEndDate: { $gt: dateNow } }).populate("seller", "name").sort({ createdAt: -1 }).limit(3);
         const latestAuctions = globalAuction.map(auction => ({
             _id: auction._id,
             itemName: auction.itemName,
@@ -143,7 +190,7 @@ export const dashboardData = async (req, res) => {
             bidsCount: auction.bids.length,
             timeLeft: Math.max(0, new Date(auction.itemEndDate) - new Date()),
             itemCategory: auction.itemCategory,
-            sellerName: auction.seller.name,
+            sellerName: auction.seller?.name || "Unknown",
             itemPhoto: auction.itemPhoto,
         }));
 
@@ -156,11 +203,20 @@ export const dashboardData = async (req, res) => {
             bidsCount: auction.bids.length,
             timeLeft: Math.max(0, new Date(auction.itemEndDate) - new Date()),
             itemCategory: auction.itemCategory,
-            sellerName: auction.seller.name,
+            sellerName: auction.seller?.name || "Unknown",
             itemPhoto: auction.itemPhoto,
         }));
 
-        return res.status(200).json({ totalAuctions, userAuctionCount, activeAuctions, latestAuctions, latestUserAuctions })
+        return res.status(200).json({ 
+            totalAuctions, 
+            userAuctionCount, 
+            activeAuctions, 
+            totalRevenue,
+            monthlyTrends,
+            categoryDistribution,
+            latestAuctions, 
+            latestUserAuctions 
+        });
 
     } catch (error) {
         res.status(500).json({ message: "Error getting dashboard data", error: error.message })

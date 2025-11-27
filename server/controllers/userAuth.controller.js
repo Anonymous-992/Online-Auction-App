@@ -5,6 +5,7 @@ import bcrypt from "bcrypt";
 import dotenv from "dotenv";
 import { generateToken } from "../utils/jwt.js";
 import { getClientIp, getLocationFromIp } from "../utils/geoDetails.js";
+import { saveImageLocally } from '../services/localImageService.js';
 
 dotenv.config();
 
@@ -28,7 +29,7 @@ export const handleUserLogin = async (req, res) => {
     res.cookie("auth_token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -83,8 +84,40 @@ export const handleUserSignup = async (req, res) => {
     return res.status(400).json({ error: "All fields are required" });
   }
 
+  // Validate name
+  if (name.trim().length < 2) {
+    return res.status(400).json({ error: "Name must be at least 2 characters" });
+  }
+  
+  if (!/^[a-zA-Z][a-zA-Z\s\d]*$/.test(name.trim())) {
+    return res.status(400).json({ error: "Name must start with a letter and can contain letters, spaces, and numbers" });
+  }
+
+  // Validate email
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    return res.status(400).json({ error: "Please enter a valid email address" });
+  }
+
+  // Validate password
+  if (password.length < 8) {
+    return res.status(400).json({ error: "Password must be at least 8 characters" });
+  }
+  if (!/(?=.*[a-z])/.test(password)) {
+    return res.status(400).json({ error: "Password must contain at least one lowercase letter" });
+  }
+  if (!/(?=.*[A-Z])/.test(password)) {
+    return res.status(400).json({ error: "Password must contain at least one uppercase letter" });
+  }
+  if (!/(?=.*\d)/.test(password)) {
+    return res.status(400).json({ error: "Password must contain at least one number" });
+  }
+  if (!/(?=.*[@$!%*?&])/.test(password)) {
+    return res.status(400).json({ error: "Password must contain at least one special character" });
+  }
+
   try {
-    const existingUser = await User.findOne({ email });
+    const existingUser = await User.findOne({ email: email.toLowerCase() });
     if (existingUser)
       return res.status(400).json({ error: "User already exists" });
 
@@ -111,11 +144,22 @@ export const handleUserSignup = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    // Handle avatar upload or use default
+    let avatarPath = "default-avatar.png"; // Default placeholder
+    if (req.file) {
+      try {
+        avatarPath = await saveImageLocally(req.file);
+      } catch (error) {
+        console.error("Avatar upload failed:", error);
+        // Continue with default avatar if upload fails
+      }
+    }
+
     const newUser = new User({
-      name,
-      email,
+      name: name.trim(),
+      email: email.toLowerCase(),
       password: hashedPassword,
-      avatar: "https://avatar.iran.liara.run/public/7",
+      avatar: avatarPath,
       ipAddress: ip,
       userAgent,
       location,
@@ -139,7 +183,7 @@ export const handleUserSignup = async (req, res) => {
     res.cookie("auth_token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 

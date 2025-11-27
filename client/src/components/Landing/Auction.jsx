@@ -1,5 +1,8 @@
 import { FaClock, FaArrowRight, FaChevronRight } from "react-icons/fa";
 import { Link } from "react-router";
+import cameraImage from "../../assets/img1.png"
+import watchImage from "../../assets/img2.png"
+import paintingImage from '../../assets/img3.png'
 // import { AdsComponent } from "../AdsComponent";
 
 export const Auction = () => {
@@ -21,7 +24,7 @@ export const Auction = () => {
           <div className="border border-gray-200 rounded-md overflow-hidden hover:shadow-lg transition-shadow bg-white">
             <div className="relative">
               <img
-                src="https://res.cloudinary.com/dhv8qx1qy/image/upload/v1750644725/miekytfqgwnlj4jqai5k.png"
+                src={cameraImage}
                 alt="Vintage Camera"
                 className="w-full h-48 object-contain"
               />
@@ -56,7 +59,7 @@ export const Auction = () => {
           <div className="border border-gray-200 rounded-md overflow-hidden hover:shadow-lg transition-shadow bg-white">
             <div className="relative">
               <img
-                src="https://res.cloudinary.com/dhv8qx1qy/image/upload/v1750644637/lk7l3ar3sptniptieyo3.png"
+                src={watchImage}
                 alt="Antique Watch"
                 className="w-full h-48 object-contain"
               />
@@ -91,7 +94,7 @@ export const Auction = () => {
           <div className="border border-gray-200 rounded-md overflow-hidden hover:shadow-lg transition-shadow bg-white">
             <div className="relative">
               <img
-                src="https://res.cloudinary.com/dhv8qx1qy/image/upload/v1750644675/tatznfsoekfp3vsoeswd.png"
+                src={paintingImage}
                 alt="Art Painting"
                 className="w-full h-48 object-contain"
               />

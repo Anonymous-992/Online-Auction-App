@@ -29,9 +29,15 @@ export const login = createAsyncThunk('auth/login', async ({ email, password }, 
 });
 
 // ✅ Signup
-export const signup = createAsyncThunk('auth/signup', async ({ name, email, password }, { rejectWithValue }) => {
+export const signup = createAsyncThunk('auth/signup', async (formData, { rejectWithValue }) => {
     try {
-        await axios.post(`${BASE_URL}/auth/signup`, { name, email, password }, { withCredentials: true });
+        // Handle both FormData (with file) and regular object
+        const config = { withCredentials: true };
+        if (formData instanceof FormData) {
+            config.headers = { 'Content-Type': 'multipart/form-data' };
+        }
+
+        await axios.post(`${BASE_URL}/auth/signup`, formData, config);
 
         const response = await axios.get(`${BASE_URL}/user`, { withCredentials: true });
         return response.data;
@@ -61,7 +67,20 @@ const initialState = {
 const authSlice = createSlice({
     name: 'auth',
     initialState,
-    reducers: {},
+    reducers: {
+        updateUser: (state, action) => {
+            if (state.user) {
+                // Preserve the existing auth payload shape and only update the nested user object
+                state.user = {
+                    ...state.user,
+                    user: {
+                        ...(state.user.user || {}),
+                        ...action.payload,
+                    },
+                };
+            }
+        },
+    },
     extraReducers: (builder) => {
         builder
             // Check Auth
@@ -121,4 +140,5 @@ const authSlice = createSlice({
     },
 });
 
+export const { updateUser } = authSlice.actions;
 export default authSlice.reducer;

@@ -65,7 +65,7 @@ export const MyAuction = () => {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4 place-items-center gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4 gap-6 items-stretch">
             {filteredAuctions.map((auction) => (
               <AuctionCard key={auction._id} auction={auction} />
             ))}

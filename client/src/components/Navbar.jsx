@@ -50,13 +50,13 @@ export const Navbar = () => {
 
   return (
     <>
-      <header className="bg-white shadow-sm sticky top-0 z-40">
+      <header className="bg-white shadow-sm sticky top-0 z-40 border-b border-gray-200">
         <div className="container mx-auto px-4 py-4">
           <div className="flex justify-between items-center">
             {/* Logo */}
             <Link to="/" className="flex items-center space-x-2">
-              <RiAuctionLine className="h-6 w-6 text-gray-700 " />
-              <span className="text-xl font-bold text-gray-900 ">
+              <RiAuctionLine className="h-6 w-6 text-gray-700" />
+              <span className="text-xl font-bold text-gray-900">
                 Online Auction
               </span>
             </Link>
@@ -78,15 +78,17 @@ export const Navbar = () => {
               ))}
             </nav>
 
-            {/* Mobile Menu Button */}
-            <button
-              onClick={toggleMenu}
-              className="text-gray-600 hover:text-gray-900 focus:outline-none"
-              aria-expanded={isMenuOpen}
-              aria-label="Toggle menu"
-            >
-              <MdMenuOpen className="h-6 w-6" />
-            </button>
+            {/* Mobile Menu */}
+            <div className="flex items-center space-x-3">
+              <button
+                onClick={toggleMenu}
+                className="text-gray-600 hover:text-gray-900 focus:outline-none md:hidden"
+                aria-expanded={isMenuOpen}
+                aria-label="Toggle menu"
+              >
+                <MdMenuOpen className="h-6 w-6" />
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -106,8 +108,8 @@ export const Navbar = () => {
       >
         <div className="flex justify-between items-center p-4 border-b border-gray-200">
           <div className="flex items-center space-x-2">
-            <RiAuctionLine className="h-6 w-6 text-gray-700 " />
-            <span className="text-xl font-bold text-gray-900 ">
+            <RiAuctionLine className="h-6 w-6 text-gray-700" />
+            <span className="text-xl font-bold text-gray-900">
               Online Auction
             </span>
           </div>
@@ -135,7 +137,7 @@ export const Navbar = () => {
                 )}
               </div>
               <div>
-                <p className="font-medium text-gray-900 ">{user.user.name}</p>
+                <p className="font-medium text-gray-900">{user.user.name}</p>
                 <p className="text-sm text-gray-500 truncate">
                   {user.user.email}
                 </p>
@@ -152,8 +154,8 @@ export const Navbar = () => {
                   to={item.link}
                   className={({ isActive }) =>
                     isActive
-                      ? "flex items-center py-2 text-indigo-600  hover:text-indigo-800 font-medium"
-                      : "flex items-center py-2 text-gray-600  hover:text-gray-800 font-medium"
+                      ? "flex items-center py-2 text-indigo-600 hover:text-indigo-800 font-medium"
+                      : "flex items-center py-2 text-gray-600 hover:text-gray-800 font-medium"
                   }
                   onClick={() => setIsMenuOpen(false)}
                 >
@@ -165,7 +167,7 @@ export const Navbar = () => {
           </ul>
 
           {user ? (
-            <div className="mt-6 pt-6 border-t border-gray-200 ">
+            <div className="mt-6 pt-6 border-t border-gray-200">
               <ul className="space-y-4">
                 {protectedNavLink.slice(4, 7).map((item) => (
                   <li key={item.link}>
@@ -173,8 +175,8 @@ export const Navbar = () => {
                       to={item.link}
                       className={({ isActive }) =>
                         isActive
-                          ? "flex items-center py-2 text-indigo-600  hover:text-indigo-800 font-medium"
-                          : "flex items-center py-2 text-gray-600  hover:text-gray-800 font-medium"
+                          ? "flex items-center py-2 text-indigo-600 hover:text-indigo-800 font-medium"
+                          : "flex items-center py-2 text-gray-600 hover:text-gray-800 font-medium"
                       }
                       onClick={() => setIsMenuOpen(false)}
                     >
@@ -185,7 +187,7 @@ export const Navbar = () => {
                 ))}
                 <li>
                   <button
-                    className="flex items-center w-full py-2 text-gray-600  hover:text-gray-800 font-medium text-left cursor-pointer"
+                    className="flex items-center w-full py-2 text-gray-600 hover:text-gray-800 font-medium text-left cursor-pointer"
                     onClick={() => {
                       setIsMenuOpen(false);
                       handleLogout();
@@ -201,14 +203,14 @@ export const Navbar = () => {
             <div className="mt-6 pt-6 border-t border-gray-200 space-y-4">
               <Link
                 to="/login"
-                className="block w-full py-2 px-4 text-center text-gray-700  border border-gray-300 rounded-md hover:bg-gray-100 transition-colors"
+                className="block w-full py-2 px-4 text-center text-gray-700 border border-gray-300 rounded-md hover:bg-gray-100 transition-colors cursor-pointer"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Log in
               </Link>
               <Link
                 to="/signup"
-                className="block w-full py-2 px-4 text-center bg-indigo-800 text-white rounded-md hover:bg-indigo-700 transition-colors"
+                className="block w-full py-2 px-4 text-center bg-indigo-800 text-white rounded-md hover:bg-indigo-700 transition-colors cursor-pointer"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Sign up
@@ -225,13 +227,13 @@ export const LoginSignup = () => {
     <>
       <Link
         to="/login"
-        className="px-4 py-2 text-gray-700  border border-gray-300 rounded-md hover:bg-gray-100 transition-colors hidden md:block"
+        className="px-4 py-2 text-gray-700 border border-gray-300 rounded-md hover:bg-gray-100 transition-colors hidden md:block cursor-pointer"
       >
         Log in
       </Link>
       <Link
         to="/signup"
-        className="px-4 py-2 bg-indigo-800 text-white  rounded-md hover:bg-indigo-700 transition-colors hidden md:block"
+        className="px-4 py-2 bg-indigo-800 text-white rounded-md hover:bg-indigo-700 transition-colors hidden md:block cursor-pointer"
       >
         Sign up
       </Link>
@@ -284,14 +286,14 @@ const protectedNavLink = [
     icon: <MdAttachMoney className="mr-3 h-5 w-5" />,
   },
   {
-    name: "Contact",
-    link: "/contact",
-    icon: <MdMailOutline className="mr-3 h-5 w-5" />,
-  },
-  {
     name: "Profile",
     link: "/profile",
     icon: <MdOutlineAccountCircle className="mr-3 h-5 w-5" />,
+  },
+  {
+    name: "Contact",
+    link: "/contact",
+    icon: <MdMailOutline className="mr-3 h-5 w-5" />,
   },
   {
     name: "Privacy",
@@ -321,6 +323,11 @@ const adminNavLink = [
     link: "/auction",
     icon: <RiAuctionLine className="mr-3 h-5 w-5" />,
   },
+  {
+    name: "Profile",
+    link: "/profile",
+    icon: <MdOutlineAccountCircle className="mr-3 h-5 w-5" />,
+  },
 ];
 
 // Helper function to get navigation links based on user role
@@ -328,5 +335,5 @@ const getNavLinks = (userRole) => {
   if (userRole === 'admin') {
     return adminNavLink;
   }
-  return protectedNavLink.slice(0, 4);
+  return protectedNavLink.slice(0, 5); // Include Profile link
 };
